@@ -1,0 +1,135 @@
+CREATE DATABASE beauty_salon;
+USE beauty_salon;
+
+CREATE TABLE clients (
+id_client INT PRIMARY KEY AUTO_INCREMENT,
+fio VARCHAR(255),
+birth_date DATE,
+phone VARCHAR(20),
+email VARCHAR(255),
+registration_date DATE,
+created_at TIMESTAMP,
+updated_at TIMESTAMP);
+
+CREATE TABLE masters (
+id_master INT PRIMARY KEY AUTO_INCREMENT,
+fio VARCHAR(255),
+specialization VARCHAR(255),
+phone VARCHAR(20),
+email VARCHAR(255),
+hire_date DATE,
+is_active TINYINT(1),
+created_at TIMESTAMP,
+updated_at TIMESTAMP);
+
+CREATE TABLE service_categories (
+id_category INT PRIMARY KEY AUTO_INCREMENT,
+category_name VARCHAR(100),
+description TEXT,
+is_active TINYINT(1),
+created_at TIMESTAMP,
+updated_at TIMESTAMP);
+
+CREATE TABLE service_pricelist (
+id_service INT PRIMARY KEY AUTO_INCREMENT,
+id_category INT,
+service_name VARCHAR(255),
+description TEXT,
+price DECIMAL(10, 2),
+duration_minutes INT,
+required_materials TEXT,
+is_active TINYINT(1),
+created_at TIMESTAMP,
+updated_at TIMESTAMP,
+FOREIGN KEY (id_category) REFERENCES service_categories(id_category));
+
+CREATE TABLE master_schedule (
+id_schedule INT PRIMARY KEY AUTO_INCREMENT,
+id_master INT,
+weekday ENUM('Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'),
+start_time TIME,
+end_time TIME,
+slot_duration_minutes INT,
+created_at TIMESTAMP,
+updated_at TIMESTAMP,
+FOREIGN KEY (id_master) REFERENCES masters(id_master));
+
+CREATE TABLE appointments (
+id_appointment INT PRIMARY KEY AUTO_INCREMENT,
+id_client INT,
+id_master INT,
+id_service INT,
+appointment_date DATE,
+appointment_time TIME,
+status ENUM('Запланирован', 'Клиент пришёл', 'Выполняется', 'Завершён', 'Не явился', 'Отменён'),
+total_price DECIMAL(10, 2),
+notes TEXT,
+created_at TIMESTAMP,
+updated_at TIMESTAMP,
+FOREIGN KEY (id_client) REFERENCES clients(id_client),
+FOREIGN KEY (id_master) REFERENCES masters(id_master),
+FOREIGN KEY (id_service) REFERENCES service_pricelist(id_service));
+
+CREATE TABLE payments (
+id_payment INT PRIMARY KEY AUTO_INCREMENT,
+id_appointment INT,
+payment_date DATE,
+amount DECIMAL(10, 2),
+payment_method ENUM('Наличные', 'Карта', 'Сертификат', 'Смешанная'),
+FOREIGN KEY (id_appointment) REFERENCES appointments(id_appointment));
+
+CREATE TABLE gift_certificates (
+id_certificate INT PRIMARY KEY AUTO_INCREMENT,
+id_client INT,
+certificate_number VARCHAR(50),
+nominal_value DECIMAL(10, 2),
+remaining_balance DECIMAL(10, 2),
+issue_date DATE,
+expiration_date DATE,
+purchaser_name VARCHAR(255),
+recipient_name VARCHAR(255),
+status ENUM('Активирован', 'Использован', 'Истёк'),
+created_at TIMESTAMP,
+updated_at TIMESTAMP,
+FOREIGN KEY (id_client) REFERENCES clients(id_client));
+
+
+INSERT INTO clients (fio, birth_date, phone, email, registration_date, created_at, updated_at)
+VALUES ('Иванова Анна Петровна', '1990-05-15', '79150001122', 'ivanova@mail.ru', '2023-01-12', NOW(), NOW()),
+('Петрова Мария Сергеевна', '1985-08-22', '79160004567', 'petrova@mail.ru', '2023-03-08', NOW(), NOW()),
+('Сидоров Алексей Иванович', '1980-11-30', '79170007890', 'sidorov@mail.ru', '2024-02-15', NOW(), NOW());
+
+INSERT INTO masters (fio, specialization, phone, email, hire_date, is_active, created_at, updated_at)
+VALUES ('Кузнецова Елена Петровна', 'Парикмахер', '79151112233', 'kuznetsova@salon.ru', '2020-04-01', 1, NOW(), NOW()),
+('Смирнов Дмитрий Сергеевич', 'Визажист', '79153334455', 'smirnov@salon.ru', '2021-06-15', 1, NOW(), NOW()),
+('Попова Ольга Ивановна', 'Маникюр', '79156667788', 'popova@salon.ru', '2022-09-10', 1, NOW(), NOW());
+
+INSERT INTO service_categories (category_name, description, is_active, created_at, updated_at)
+VALUES ('Уход за волосами', 'Стрижки, укладки, окрашивание', 1, NOW(), NOW()),
+('Уход за лицом', 'Чистка лица, маски, массаж', 1, NOW(), NOW()),
+('Уход за ногтями', 'Маникюр, педикюр, наращивание', 1, NOW(), NOW());
+
+INSERT INTO service_pricelist (id_category, service_name, description, price, duration_minutes, required_materials, is_active, created_at, updated_at)
+VALUES (1, 'Стрижка', 'Моделирующая стрижка', 1500, 60, 'Ножницы, расчёска', 1, NOW(), NOW()),
+(2, 'Чистка лица', 'Глубокая чистка лица', 2000, 90, 'Кремы, маски', 1, NOW(), NOW()),
+(3, 'Маникюр', 'Классический маникюр', 1000, 45, 'Пилки, лаки', 1, NOW(), NOW());
+
+INSERT INTO master_schedule (id_master, weekday, start_time, end_time, slot_duration_minutes, created_at, updated_at)
+VALUES (1, 'Понедельник', '09:00:00', '18:00:00', 60, NOW(), NOW()),
+(2, 'Вторник', '10:00:00', '19:00:00', 60, NOW(), NOW()),
+(3, 'Среда', '11:00:00', '20:00:00', 60, NOW(), NOW());
+
+INSERT INTO appointments (id_client, id_master, id_service, appointment_date, appointment_time, status, total_price, notes, created_at, updated_at)
+VALUES (1, 1, 1, '2024-03-01', '10:00:00', 'Завершён', 1500, 'Стрижка', NOW(), NOW()),
+(2, 2, 2, '2024-03-02', '11:00:00', 'Запланирован', 2000, 'Чистка лица', NOW(), NOW()),
+(3, 3, 3, '2024-03-03', '12:00:00', 'Завершён', 1000, 'Маникюр', NOW(), NOW());
+
+INSERT INTO payments (id_appointment, payment_date, amount, payment_method)
+VALUES (1, '2024-03-01', 1500, 'Карта'),
+(2, '2024-03-02', 2000, 'Наличные'),
+(3, '2024-03-03', 1000, 'Сертификат');
+
+INSERT INTO gift_certificates (id_client, certificate_number, nominal_value, remaining_balance, issue_date, expiration_date, purchaser_name, recipient_name, status, created_at, updated_at)
+VALUES (1, 'CERT001', 3000, 3000, '2023-12-01', '2024-12-01', 'Иванов Иван Иванович', 'Иванова Анна Петровна', 'Активирован', NOW(), NOW()),
+(2, 'CERT002', 5000, 5000, '2023-11-15', '2024-11-15', 'Петров Сергей Олегович', 'Петрова Мария Сергеевна', 'Активирован', NOW(), NOW()),
+(3, 'CERT003', 2000, 2000, '2024-01-10', '2025-01-10', 'Сидоров Алексей Иванович', 'Сидорова Ольга Ивановна', 'Активирован', NOW(), NOW());

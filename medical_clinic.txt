@@ -1,0 +1,162 @@
+CREATE DATABASE medical_clinic;
+USE medical_clinic;
+
+CREATE TABLE patients (
+id_patient INT AUTO_INCREMENT PRIMARY KEY,
+medical_card_number VARCHAR(50),
+fio VARCHAR(255),
+birth_date DATE,
+gender ENUM('M', 'Ж'),
+address VARCHAR(500),
+phone VARCHAR(20),
+email VARCHAR(255),
+passport_series VARCHAR(10),
+passport_number VARCHAR(20),
+insurance_policy_number VARCHAR(50),
+insurance_type ENUM('ОМС', 'ДМС', 'Платно'),
+insurance_company VARCHAR(255),
+registration_date DATE,
+created_at TIMESTAMP,
+updated_at TIMESTAMP);
+
+CREATE TABLE doctors (
+id_doctor INT AUTO_INCREMENT PRIMARY KEY,
+fio VARCHAR(255),
+specialization VARCHAR(255),
+license_number VARCHAR(100),
+phone VARCHAR(20),
+email VARCHAR(255),
+office_number VARCHAR(20),
+hire_date DATE,
+consultation_price DECIMAL(10, 2),
+is_active TINYINT(1),
+created_at TIMESTAMP,
+updated_at TIMESTAMP);
+
+CREATE TABLE appointments (
+id_appointment INT AUTO_INCREMENT PRIMARY KEY,
+id_patient INT,
+id_doctor INT,
+appointment_date DATE,
+appointment_time TIME,
+appointment_type ENUM('Первичный', 'Повторный', 'Профилактический'),
+status ENUM('Запланирован', 'На приеме', 'Завершен', 'Не явился', 'Отменен'),
+price DECIMAL(10, 2),
+notes TEXT,
+created_at TIMESTAMP,
+updated_at TIMESTAMP,
+FOREIGN KEY (id_patient) REFERENCES patients(id_patient),
+FOREIGN KEY (id_doctor) REFERENCES doctors(id_doctor));
+
+CREATE TABLE prescriptions (
+id_prescription INT AUTO_INCREMENT PRIMARY KEY,
+id_record INT,
+id_patient INT,
+id_doctor INT,
+prescription_date DATE,
+medication_name VARCHAR(255),
+dosage VARCHAR(100),
+duration_days INT,
+instructions TEXT,
+is_active TINYINT(1),
+created_at TIMESTAMP,
+updated_at TIMESTAMP,
+FOREIGN KEY (id_patient) REFERENCES patients(id_patient),
+FOREIGN KEY (id_doctor) REFERENCES doctors(id_doctor));
+
+CREATE TABLE medical_records (
+id_record INT AUTO_INCREMENT PRIMARY KEY,
+id_appointment INT,
+id_patient INT,
+id_doctor INT,
+record_date DATE,
+complaints TEXT,
+examination TEXT,
+diagnosis_icd10 VARCHAR(20),
+diagnosis_description TEXT,
+treatment_plan TEXT,
+created_at TIMESTAMP,
+updated_at TIMESTAMP,
+FOREIGN KEY (id_patient) REFERENCES patients(id_patient),
+FOREIGN KEY (id_doctor) REFERENCES doctors(id_doctor),
+FOREIGN KEY (id_appointment) REFERENCES appointments(id_appointment));
+
+CREATE TABLE lab_orders (
+id_lab_order INT AUTO_INCREMENT PRIMARY KEY,
+id_record INT,
+id_patient INT,
+id_doctor INT,
+order_date DATE,
+test_name VARCHAR(255),
+status ENUM('Назначен', 'Выполнен', 'Отменен'),
+result_date DATE,
+result_text TEXT,
+created_at TIMESTAMP,
+updated_at TIMESTAMP,
+FOREIGN KEY (id_patient) REFERENCES patients(id_patient),
+FOREIGN KEY (id_doctor) REFERENCES doctors(id_doctor));
+
+CREATE TABLE payments (
+id_payment INT AUTO_INCREMENT PRIMARY KEY,
+id_appointment INT,
+id_service INT,
+payment_date DATE,
+amount DECIMAL(10, 2),
+payment_method ENUM('Наличные', 'Карта', 'По полису'),
+payment_status ENUM('Оплачен', 'Ожидает', 'Возврат', 'Частично оплачен'),
+created_at TIMESTAMP,
+updated_at TIMESTAMP,
+FOREIGN KEY (id_appointment) REFERENCES appointments(id_appointment));
+
+CREATE TABLE service_pricelist (
+id_service INT AUTO_INCREMENT PRIMARY KEY,
+service_name VARCHAR(255),
+service_category VARCHAR(100),
+price_oms DECIMAL(10, 2),
+price_dms DECIMAL(10, 2),
+price_paid DECIMAL(10, 2),
+duration_minutes INT,
+is_active TINYINT(1),
+created_at TIMESTAMP,
+updated_at TIMESTAMP);
+
+
+INSERT INTO patients (medical_card_number, fio, birth_date, gender, address, phone, email, passport_series, passport_number, insurance_policy_number, insurance_type, insurance_company, registration_date, created_at, updated_at)
+VALUES ('MC001', 'Иванов Иван Иванович', '1980-05-15', 'M', 'ул. Ленина, д. 10', '79150001122', 'ivanov@mail.ru', '1234', '567890', 'INS001', 'ОМС', 'Страховая Компания 1', '2023-01-12', NOW(), NOW()),
+('MC002', 'Петров Сергей Олегович', '1985-08-22', 'M', 'ул. Пушкина, д. 25', '79160004567', 'petrov.sergey@mail.ru', '4321', '098765', 'INS002', 'ДМС', 'Страховая Компания 2', '2023-03-08', NOW(), NOW()),
+('MC003', 'Сидорова Анна Петровна', '1990-11-30', 'Ж', 'ул. Горького, д. 30', '79170007890', 'sidorova@mail.ru', '5678', '123456', 'INS003', 'Платно', 'Страховая Компания 3', '2024-02-15', NOW(), NOW());
+
+INSERT INTO doctors (fio, specialization, license_number, phone, email, office_number, hire_date, consultation_price, is_active, created_at, updated_at)
+VALUES ('Сидоров Алексей Николаевич', 'Терапевт', 'LN001', '79151112233', 'sidorov@clinic.ru', '101', '2020-04-01', 1200, 1, NOW(), NOW()),
+('Орлов Дмитрий Сергеевич', 'Хирург', 'LN002', '79153334455', 'orlov@clinic.ru', '102', '2021-06-15', 1500, 1, NOW(), NOW()),
+('Кузнецова Елена Петровна', 'Педиатр', 'LN003', '79156667788', 'kuznetsova@clinic.ru', '103', '2022-09-10', 1300, 1, NOW(), NOW());
+
+INSERT INTO appointments (id_patient, id_doctor, appointment_date, appointment_time, appointment_type, status, price, notes, created_at, updated_at)
+VALUES (1, 1, '2024-03-01', '10:00:00', 'Первичный', 'Завершен', 1200, 'Общий осмотр', NOW(), NOW()),
+(2, 2, '2024-03-02', '11:00:00', 'Повторный', 'Запланирован', 1500, 'Консультация', NOW(), NOW()),
+(3, 3, '2024-03-03', '12:00:00', 'Профилактический', 'На приеме', 1300, 'Профилактический осмотр', NOW(), NOW());
+
+INSERT INTO prescriptions (id_record, id_patient, id_doctor, prescription_date, medication_name, dosage, duration_days, instructions, is_active, created_at, updated_at)
+VALUES (1, 1, 1, '2024-03-01', 'Амоксициллин', '500 мг', 7, '3 раза в день', 1, NOW(), NOW()),
+(2, 2, 2, '2024-03-02', 'Ибупрофен', '200 мг', 5, '2 раза в день', 1, NOW(), NOW()),
+(3, 3, 3, '2024-03-03', 'Парацетамол', '500 мг', 3, '3 раза в день', 1, NOW(), NOW());
+
+INSERT INTO medical_records (id_appointment, id_patient, id_doctor, record_date, complaints, examination, diagnosis_icd10, diagnosis_description, treatment_plan, created_at, updated_at)
+VALUES (1, 1, 1, '2024-03-01', 'Головная боль', 'Общий осмотр', 'R51', 'Головная боль напряжения', 'Отдых и парацетамол', NOW(), NOW()),
+(2, 2, 2, '2024-03-02', 'Боль в животе', 'Пальпация живота', 'R10.4', 'Боль в области живота', 'Ибупрофен и диета', NOW(), NOW()),
+(3, 3, 3, '2024-03-03', 'Кашель', 'Аускультация легких', 'R05', 'Острый бронхит', 'Амоксициллин и ингаляции', NOW(), NOW());
+
+INSERT INTO lab_orders (id_record, id_patient, id_doctor, order_date, test_name, status, result_date, result_text, created_at, updated_at)
+VALUES (1, 1, 1, '2024-03-01', 'Общий анализ крови', 'Выполнен', '2024-03-02', 'В пределах нормы', NOW(), NOW()),
+(2, 2, 2, '2024-03-02', 'Анализ мочи', 'Назначен', NULL, NULL, NOW(), NOW()),
+(3, 3, 3, '2024-03-03', 'Биохимический анализ крови', 'Отменен', NULL, NULL, NOW(), NOW());
+
+INSERT INTO payments (id_appointment, id_service, payment_date, amount, payment_method, payment_status, created_at, updated_at)
+VALUES (1, 1, '2024-03-01', 1200, 'Карта', 'Оплачен', NOW(), NOW()),
+(2, 2, '2024-03-02', 1500, 'Наличные', 'Оплачен', NOW(), NOW()),
+(3, 3, '2024-03-03', 1300, 'По полису', 'Оплачен', NOW(), NOW());
+
+INSERT INTO service_pricelist (service_name, service_category, price_oms, price_dms, price_paid, duration_minutes, is_active, created_at, updated_at)
+VALUES ('Консультация терапевта', 'Консультация', 1200, 1500, 1800, 30, 1, NOW(), NOW()),
+('Консультация хирурга', 'Консультация', 1500, 1800, 2000, 45, 1, NOW(), NOW()),
+('Консультация педиатра', 'Консультация', 1300, 1600, 1900, 30, 1, NOW(), NOW());
